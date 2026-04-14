@@ -1,0 +1,15 @@
+node_modules/
+dist/
+
+/generated/prisma
+
+# env
+.env
+.env.*
+!.env.example
+
+# runtime artifacts
+uploads/
+logs/
+*.log
+backup/
