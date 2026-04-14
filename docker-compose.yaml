@@ -1,0 +1,30 @@
+services:
+    botforge-ui:
+        build: ./frontend
+        ports:
+            - "3000:3000"
+        environment:
+            - CHOKIDAR_USEPOLLING=true
+        volumes:
+            - D:/Project/botforge/frontend:/app
+            - /app/node_modules
+    botforge-api:
+        build: ./backend
+        ports:
+            - "8000:8000"
+        environment:
+            - CHOKIDAR_USEPOLLING=true
+        volumes:
+            - D:/Project/botforge/backend:/app
+            - /app/node_modules
+    botforge-db:
+        image: mysql:oraclelinux9
+        ports:
+            - 13306:3306
+        environment:
+            - MYSQL_ROOT_PASSWORD=root123
+            - MYSQL_DATABASE=botforge
+            - MYSQL_USER=admin
+            - MYSQL_PASSWORD=admin
+        volumes:
+            - D:/database/botforge/data:/var/lib/mysql
