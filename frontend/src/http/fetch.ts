@@ -1,10 +1,27 @@
-import envConfig from "@/config/envConfig";
 import { authCode } from "@/constants/auth";
 import { getAuthToken, HttpError } from "@/http/helpers";
 import { getOrCreateLiveChatAnonymousId } from "@/lib/live-chat-identity";
 import { redirect } from "next/navigation";
 
-const API_URL = envConfig.BE_URL;
+const getApiBaseUrl = () => {
+    if (typeof window === "undefined") {
+        if (!process.env.API_BASE_URL_SERVER) {
+            throw new Error(
+                "Missing API_BASE_URL_SERVER for server-side API requests.",
+            );
+        }
+
+        return process.env.API_BASE_URL_SERVER;
+    }
+
+    if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
+        throw new Error(
+            "Missing NEXT_PUBLIC_API_BASE_URL for client-side API requests.",
+        );
+    }
+
+    return process.env.NEXT_PUBLIC_API_BASE_URL;
+};
 
 type CustomOptions = RequestInit & {
     baseUrl?: string;
@@ -16,7 +33,7 @@ export const request = async <T>(
     url: string,
     options?: CustomOptions,
 ): Promise<T> => {
-    const base = options?.baseUrl ?? API_URL;
+    const base = options?.baseUrl ?? getApiBaseUrl();
     const isFormData = options?.body instanceof FormData;
 
     const body = isFormData

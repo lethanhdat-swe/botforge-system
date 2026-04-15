@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.github
+.vscode
+
+# local env files should not be in docker build context
+.env
+.env.local
+.env.*.local
+
+# local artifacts
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage
+dist

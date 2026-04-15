@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import FlowShareCard from "@/app/(public)/marketplace/components/FlowShareCard/FlowShareCard";
 import { flowSharedSaveService } from "@/services/flowSharedSaveService";
 

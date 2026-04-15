@@ -1,0 +1,67 @@
+services:
+  botforge-api:
+    container_name: botforge-api-prod
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  botforge-queue:
+    container_name: botforge-queue-prod
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    command: ["node", "dist/queue.js"]
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+
+  botforge-schedule:
+    container_name: botforge-schedule-prod
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    command: ["node", "dist/schedule.js"]
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+
+  botforge-ui:
+    container_name: botforge-ui-prod
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_BE_URL: ${NEXT_PUBLIC_BE_URL}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+        API_BASE_URL_SERVER: ${API_BASE_URL_SERVER}
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL}
+        NEXT_PUBLIC_FACEBOOK_APP_ID: ${NEXT_PUBLIC_FACEBOOK_APP_ID}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID}
+    depends_on:
+      - botforge-api
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env
+
+  nginx:
+    image: nginx:alpine
+    container_name: botforge-nginx
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/uploads:/usr/share/nginx/html/uploads:ro
+    depends_on:
+      - botforge-api
+      - botforge-ui

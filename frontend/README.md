@@ -55,11 +55,13 @@ When setup succeeds, you see the **BotForge** marketing home (Vietnamese metadat
 
 ### API
 
-| Variable               | Required | Description                                                                                                                                                                                      | Example                     |
-| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| `NEXT_PUBLIC_API_URL`  | No\*     | Base URL for REST calls including the `/api` prefix the backend mounts. ⚠️ Wrong host, port, or missing `/api` breaks every axios/fetch to the API while the UI may still render.                | `http://localhost:8000/api` |
-| `NEXT_PUBLIC_BE_URL`   | No\*     | Origin of the backend without the `/api` path (used for uploads, absolute media URLs, and Socket.io base). ⚠️ Must match the same host/port as the API origin or assets and realtime calls fail. | `http://localhost:8000`     |
-| `NEXT_PUBLIC_BASE_URL` | No\*     | Public origin of this Next app (links and client-side assumptions). ⚠️ Mismatch with how users open the site can break OAuth return URLs or absolute links.                                      | `http://localhost:3000`     |
+| Variable                     | Required | Description                                                                                                                                                                                           | Example                     |
+| ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `NEXT_PUBLIC_API_URL`        | No\*     | Base URL for REST calls including the `/api` prefix the backend mounts. ⚠️ Wrong host, port, or missing `/api` breaks every axios/fetch to the API while the UI may still render.                     | `http://localhost:8000/api` |
+| `NEXT_PUBLIC_BE_URL`         | No\*     | Origin of the backend without the `/api` path (used for uploads, absolute media URLs, and Socket.io base). ⚠️ Must match the same host/port as the API origin or assets and realtime calls fail.      | `http://localhost:8000`     |
+| `NEXT_PUBLIC_API_BASE_URL`   | Yes      | Base URL used by `src/http/fetch.ts` for browser requests. ⚠️ This is inlined at build time for client bundles; wrong value keeps calling wrong host/port until you rebuild image/app.               | `http://localhost:8000`     |
+| `API_BASE_URL_SERVER`        | Yes      | Internal API base URL used by server-side requests (`SSR`, Server Actions, route handlers). ⚠️ In Docker, use service DNS (`http://botforge-api:8000`) instead of public domain to avoid DNS issues. | `http://botforge-api:8000`  |
+| `NEXT_PUBLIC_BASE_URL`       | No\*     | Public origin of this Next app (links and client-side assumptions). ⚠️ Mismatch with how users open the site can break OAuth return URLs or absolute links.                                           | `http://localhost:3000`     |
 
 \*Defaults are baked into `src/config/envConfig.ts` for local development; production and Vercel should set all three explicitly.
 
@@ -107,7 +109,7 @@ botforge-fe/
 │   └── validation/        Zod schemas and form validation helpers.
 ├── components.json        shadcn/ui component configuration.
 ├── eslint.config.mjs      ESLint flat config for the app.
-├── next.config.ts         Next.js configuration (images, `reactStrictMode`).
+├── next.config.mjs        Next.js configuration (images, `reactStrictMode`).
 ├── package.json           Dependencies and npm scripts.
 ├── postcss.config.mjs     PostCSS pipeline for Tailwind v4.
 └── tsconfig.json          TypeScript compiler options and path aliases.
